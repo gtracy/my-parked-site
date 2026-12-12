@@ -1,0 +1,15 @@
+# Cloudflare CLI build output & local state
+.cloudflare/
+.wrangler/
+
+# Environment variables & local secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Dependencies
+node_modules/
+
+# macOS
+.DS_Store

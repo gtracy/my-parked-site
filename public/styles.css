@@ -1,0 +1,42 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvb;
+  display: grid;
+  place-content: center;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.prose {
+  max-inline-size: 42ch;
+  padding: 2rem;
+}
+
+.prose h1 {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  margin-block-end: 1.25rem;
+}
+
+.prose p {
+  margin-block: 0 1rem;
+  line-height: 1.6;
+}
+
+.prose p:last-child {
+  margin-block-end: 0;
+}
