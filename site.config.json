@@ -1,3 +1,5 @@
 {
-  "ga4MeasurementId": "G-CCMBWVYFVD"
+  "workerName": "charlietracy-site",
+  "domains": ["charlietracy.com"],
+  "gtmContainerId": "GTM-T72WP3S8"
 }
