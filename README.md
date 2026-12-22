@@ -31,7 +31,7 @@ All per-site settings live in `site.config.json`:
 {
   "workerName": "charlietracy-site",
   "domains": ["charlietracy.com"],
-  "gtmContainerId": "GTM-T72WP3S8"
+  "ga4MeasurementId": "G-LWVYLMMZKS"
 }
 ```
 
