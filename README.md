@@ -1,13 +1,13 @@
 # my-parked-site
 
-Minimal static parked site for `gregtracy.com`, deployed to Cloudflare Workers with Workers Static Assets.
+Minimal static parked site for `charlietracy.com`, deployed to Cloudflare Workers with Workers Static Assets.
 
 ## Repository Contents
 
 ```text
 .
 ├── public/
-│   ├── index.html     # Home page ("greg tracy", centered black text on white)
+│   ├── index.html     # Home page ("charlie tracy", centered black text on white)
 │   ├── privacy.html   # Unlinked minimalist privacy policy served at /privacy
 │   └── styles.css     # Shared layout and responsive typography styles
 ├── .gitignore
@@ -54,7 +54,7 @@ cf deploy ./public
 
 ### Custom Domain
 
-To serve the Worker on a custom domain (e.g., `gregtracy.com`):
+To serve the Worker on a custom domain (e.g., `charlietracy.com`):
 
 1. Ensure the domain is an active zone in your Cloudflare account and has no conflicting `A`, `AAAA`, or `CNAME` records on that hostname.
 2. In the Cloudflare dashboard, open **Workers & Pages** → select the Worker → **Settings** → **Domains & Routes** → **+ Add** → **Custom Domain**.
