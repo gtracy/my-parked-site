@@ -10,17 +10,37 @@ Minimal static parked site for `charlietracy.com`, deployed to Cloudflare Worker
 │   ├── index.html     # Home page ("charlie tracy", centered black text on white)
 │   ├── privacy.html   # Unlinked minimalist privacy policy served at /privacy
 │   └── styles.css     # Shared layout and responsive typography styles
+├── scripts/
+│   └── build.mjs      # Copies public/ to dist/ and injects the GA4 tag
+├── site.config.json   # Per-site build settings (GA4 measurement ID)
+├── package.json       # build / deploy scripts (no dependencies)
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-- `/` serves `public/index.html`.
-- `/privacy` serves `public/privacy.html` (handled automatically by Workers Static Assets default `auto-trailing-slash` HTML handling). It is intentionally not linked from the home page.
+- `/` serves `index.html`.
+- `/privacy` serves `privacy.html` (handled automatically by Workers Static Assets default `auto-trailing-slash` HTML handling). It is intentionally not linked from the home page.
+
+## Configuration
+
+Google Analytics is injected at build time. Source HTML in `public/` contains a `<!-- GA4 -->` placeholder; `npm run build` writes `dist/` with the full gtag snippet in its place.
+
+The GA4 measurement ID is resolved in this order:
+
+1. `GA4_MEASUREMENT_ID` environment variable (set it to an empty string to build without analytics)
+2. `ga4MeasurementId` in `site.config.json` (override the file path with `SITE_CONFIG=path/to/file.json`)
+
+If neither is set, the placeholder is removed and no analytics load. IDs must match `G-XXXXXXXXXX`.
+
+```bash
+npm run build                                   # uses site.config.json
+GA4_MEASUREMENT_ID=G-ABC123XYZ9 npm run build   # override at build/deploy time
+```
 
 ## Deploying to Cloudflare
 
-This site deploys directly as an assets-only Worker using the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/) — no build step or Wrangler config required.
+This site deploys as an assets-only Worker using the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/). The only build step is `scripts/build.mjs` (plain Node.js, no dependencies); no Wrangler config is required.
 
 ### Prerequisites
 
@@ -36,21 +56,21 @@ cf auth login
 
 ### Preview (Dry Run)
 
-Validate the deployment locally without uploading:
+Build and validate the deployment locally without uploading:
 
 ```bash
-cf deploy ./public --dry-run
+npm run deploy:dry-run
 ```
 
 ### Deploy
 
-Publish `public/` to Cloudflare Workers:
+Build and publish `dist/` to Cloudflare Workers:
 
 ```bash
-cf deploy ./public
+npm run deploy
 ```
 
-*(If you don't want to install or upgrade `cf` globally, run `npx -y cf@latest deploy ./public` instead.)*
+*(Equivalent to `npm run build && npx -y cf@latest deploy ./dist`.)*
 
 ### Custom Domain
 
