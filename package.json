@@ -1,0 +1,10 @@
+{
+  "name": "my-parked-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "npm run build && npx -y cf@latest deploy ./dist",
+    "deploy:dry-run": "npm run build && npx -y cf@latest deploy ./dist --dry-run"
+  }
+}
