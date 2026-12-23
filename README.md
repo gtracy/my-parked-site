@@ -1,19 +1,20 @@
 # my-parked-site
 
-Minimal static parked site for `gregtracy.com`, deployed to Cloudflare Workers with Workers Static Assets.
+Minimal static parked site template (defaulting to `gregtracy.com`), deployed to Cloudflare Workers with Workers Static Assets.
 
 ## Repository Contents
 
 ```text
 .
 ├── public/
-│   ├── index.html     # Home page ("greg tracy", centered black text on white)
-│   ├── privacy.html   # Unlinked minimalist privacy policy served at /privacy
-│   └── styles.css     # Shared layout and responsive typography styles
+│   ├── index.html        # Home page ({{SITE_NAME}}, centered black text on white)
+│   ├── privacy.html      # Unlinked minimalist privacy policy served at /privacy
+│   └── styles.css        # Shared layout and responsive typography styles
 ├── scripts/
-│   └── build.mjs      # Copies public/ to dist/ and injects the GA4 tag
-├── site.config.json   # Per-site build settings (GA4 measurement ID)
-├── package.json       # build / deploy scripts (no dependencies)
+│   └── build.mjs         # Copies public/ to dist/ and injects siteName and analytics tags
+├── site.config.json      # Per-site settings: site name, Worker name, domains, tag IDs
+├── cloudflare.config.ts  # Cloudflare Worker config, read from site.config.json
+├── package.json          # build / deploy scripts (no dependencies)
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -24,19 +25,38 @@ Minimal static parked site for `gregtracy.com`, deployed to Cloudflare Workers w
 
 ## Configuration
 
-Google Analytics is injected at build time. Source HTML in `public/` contains a `<!-- GA4 -->` placeholder; `npm run build` writes `dist/` with the full gtag snippet in its place.
+All per-site settings live in `site.config.json`:
 
-The GA4 measurement ID is resolved in this order:
-
-1. `GA4_MEASUREMENT_ID` environment variable (set it to an empty string to build without analytics)
-2. `ga4MeasurementId` in `site.config.json` (override the file path with `SITE_CONFIG=path/to/file.json`)
-
-If neither is set, the placeholder is removed and no analytics load. IDs must match `G-XXXXXXXXXX`.
-
-```bash
-npm run build                                   # uses site.config.json
-GA4_MEASUREMENT_ID=G-ABC123XYZ9 npm run build   # override at build/deploy time
+```json
+{
+  "siteName": "greg tracy",
+  "workerName": "my-site",
+  "domains": ["gregtracy.com"],
+  "ga4MeasurementId": "G-CCMBWVYFVD"
+}
 ```
+
+| Key | Env override | Used by | Purpose |
+|---|---|---|---|
+| `siteName` | `SITE_NAME` | `scripts/build.mjs` | Display name injected into `{{SITE_NAME}}` in HTML titles and heading (**required**) |
+| `workerName` | `WORKER_NAME` | `cloudflare.config.ts` | Cloudflare Worker to deploy to (**required**; the deploy fails without it so it never overwrites another site's Worker) |
+| `domains` | `SITE_DOMAINS` (comma-separated) | `cloudflare.config.ts` | Custom domains attached to the Worker on deploy (set `SITE_DOMAINS=""` to omit) |
+| `gtmContainerId` | `GTM_CONTAINER_ID` | `scripts/build.mjs` | Google tag for a Tag Manager container (`GTM-XXXXXXX`) |
+| `ga4MeasurementId` | `GA4_MEASUREMENT_ID` | `scripts/build.mjs` | Google tag for a GA4 property (`G-XXXXXXXXXX`) |
+
+Set `SITE_CONFIG=path/to/file.json` to use a different config file. Setting a tag env var to an empty string disables that tag.
+
+Both `{{SITE_NAME}}` and analytics tags are injected at build time: source HTML in `public/` contains `{{SITE_NAME}}` and a `<!-- GA4 -->` placeholder in `<head>`, and `npm run build` writes `dist/` with the configured values in their place. If no tag IDs are configured, the `<!-- GA4 -->` placeholder is removed.
+
+## Creating a New Site (Fork or Branch)
+
+To spin up another parked domain from `main`:
+
+1. Create a new branch or fork from `main`.
+2. Edit `site.config.json` with the new site's `siteName`, unique `workerName`, `domains`, and optional `ga4MeasurementId` / `gtmContainerId`.
+3. Preview with `npm run deploy:dry-run` and deploy with `npm run deploy`.
+
+No HTML or config code changes are needed unless you want to customize the page markup or styles.
 
 ## Deploying to Cloudflare
 
@@ -45,7 +65,7 @@ This site deploys as an assets-only Worker using the [Cloudflare CLI (`cf`)](htt
 ### Prerequisites
 
 - Node.js 22.18+
-- Cloudflare CLI (`cf` v1.0.0-rc.9 or later; older versions such as v0.15.x / beta.14 do not support deploying a static directory directly)
+- Cloudflare CLI (`cf` v1.0.0-rc.9 or later)
 
 Install or upgrade `cf` and sign in:
 
@@ -60,6 +80,7 @@ Build and validate the deployment locally without uploading:
 
 ```bash
 npm run deploy:dry-run
+cat .cloudflare/output/v1/workers/default/worker.config.json   # confirm Worker name and domains
 ```
 
 ### Deploy
@@ -74,8 +95,4 @@ npm run deploy
 
 ### Custom Domain
 
-To serve the Worker on a custom domain (e.g., `gregtracy.com`):
-
-1. Ensure the domain is an active zone in your Cloudflare account and has no conflicting `A`, `AAAA`, or `CNAME` records on that hostname.
-2. In the Cloudflare dashboard, open **Workers & Pages** → select the Worker → **Settings** → **Domains & Routes** → **+ Add** → **Custom Domain**.
-3. Enter the hostname and save. Cloudflare automatically creates the managed DNS record and provisions the SSL/TLS certificate.
+Domains listed in `domains` are attached to the Worker automatically on deploy; Cloudflare creates the managed DNS record and SSL/TLS certificate. Each domain must be an active zone in the same Cloudflare account, with no conflicting `A`, `AAAA`, or `CNAME` records on that hostname.
